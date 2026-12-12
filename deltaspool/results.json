@@ -1,0 +1,27 @@
+{
+  "metrics": {
+    "bad_argument_cases": 290,
+    "bad_argument_sdk_returned": 290,
+    "bad_argument_spool_rejected_invalid_argument_json": 290,
+    "complete_cases": 290,
+    "complete_sdk_exact_finished": 290,
+    "complete_sdk_returned": 290,
+    "complete_spool_exact_finished": 290,
+    "complete_spool_returned": 290,
+    "correctly_located_bad_events": 290,
+    "early_eof_cases": 290,
+    "early_eof_sdk_returned": 290,
+    "early_eof_spool_rejected_missing_done": 290,
+    "no_done_cases": 290,
+    "no_done_sdk_exact_finished": 290,
+    "no_done_sdk_returned": 290,
+    "no_done_spool_rejected_missing_done": 290,
+    "slot_conflict_cases": 290,
+    "slot_conflict_sdk_returned": 290,
+    "slot_conflict_spool_rejected_slot_reassigned": 290
+  },
+  "versions": {
+    "httpx2": "2.18.1",
+    "openai": "3.68.0"
+  }
+}

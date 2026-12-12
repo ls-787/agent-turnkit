@@ -11,6 +11,7 @@ A model can answer the next turn only if its history still makes sense. Start wi
 | Project | Use it to… | 使用场景 |
 | --- | --- | --- |
 | [Turnbraid](turnbraid/) · [Evidence](turnbraid/BENCHMARK.md) | Recover recorded tool results, then fit a complete conversation into a budget with a replayable cut receipt. | 从可信执行日志补回缺失的工具结果，按完整轮次裁剪对话，并用可复核的记录重放裁剪结果。 |
+| [Deltaspool](deltaspool/) · [Evidence](deltaspool/BENCHMARK.md) | Reassemble parallel function calls from captured Chat Completions SSE and trace broken arguments back to their original byte ranges. | 从原始 SSE 记录复原并行调用，把损坏的参数定位到对应事件和字节区间。 |
 
 ## Run one example · 快速上手
 

@@ -1,0 +1,8 @@
+data: {"id":"fixture","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","tool_calls":[{"id":"x","index":0,"type":"function","function":{"name":"forecast","arguments":"{\"city\":\""}},{"id":"y","index":1,"type":"function","function":{"name":"price","arguments":"{\"currency\":"}}]},"finish_reason":null}]}
+
+data: {"id":"fixture","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"function":{"arguments":"\"JPY\"}"}},{"index":0,"function":{"arguments":"東京\"}"}}]},"finish_reason":null}]}
+
+data: {"id":"fixture","object":"chat.completion.chunk","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}
+
+data: [DONE]
+
