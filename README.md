@@ -12,6 +12,7 @@ A model can answer the next turn only if its history still makes sense. Start wi
 | --- | --- | --- |
 | [Turnbraid](turnbraid/) · [Evidence](turnbraid/BENCHMARK.md) | Recover recorded tool results, then fit a complete conversation into a budget with a replayable cut receipt. | 从可信执行日志补回缺失的工具结果，按完整轮次裁剪对话，并用可复核的记录重放裁剪结果。 |
 | [Deltaspool](deltaspool/) · [Evidence](deltaspool/BENCHMARK.md) | Reassemble parallel function calls from captured Chat Completions SSE and trace broken arguments back to their original byte ranges. | 从原始 SSE 记录复原并行调用，把损坏的参数定位到对应事件和字节区间。 |
+| [Resultpocket](resultpocket/) · [Evidence](resultpocket/BENCHMARK.md) | Page large tool outputs under an exact JSON byte cap, with scoped deduplication and verified range reads. | 把超长工具输出按实际 JSON 字节数分页，支持作用域内去重、跨块检索与逐页校验。 |
 
 ## Run one example · 快速上手
 

@@ -1,0 +1,55 @@
+{
+  "budget": 1024,
+  "cases": {
+    "escape-heavy": {
+      "calls": 8,
+      "max_page_bytes": 1024,
+      "pages": 346,
+      "pocket_exact": 8,
+      "pocket_within_budget": 8,
+      "reference_exact": 8,
+      "reference_within_budget": 8,
+      "source_bytes": 89760
+    },
+    "line-oriented": {
+      "calls": 8,
+      "max_page_bytes": 1024,
+      "pages": 114,
+      "pocket_exact": 8,
+      "pocket_within_budget": 8,
+      "reference_exact": 8,
+      "reference_within_budget": 8,
+      "source_bytes": 84312
+    },
+    "mixed-unicode": {
+      "calls": 8,
+      "max_page_bytes": 1024,
+      "pages": 210,
+      "pocket_exact": 8,
+      "pocket_within_budget": 8,
+      "reference_exact": 8,
+      "reference_within_budget": 2,
+      "source_bytes": 118320
+    },
+    "single-line": {
+      "calls": 8,
+      "max_page_bytes": 1024,
+      "pages": 456,
+      "pocket_exact": 8,
+      "pocket_within_budget": 8,
+      "reference_exact": 8,
+      "reference_within_budget": 0,
+      "source_bytes": 301260
+    }
+  },
+  "pocket": {
+    "calls": 32,
+    "logical_bytes": 296826,
+    "unique_results": 16
+  },
+  "reference_payload_bytes": 593652,
+  "versions": {
+    "deepagents": "0.7.49",
+    "langchain-core": "1.9.4"
+  }
+}

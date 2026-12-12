@@ -1,0 +1,8 @@
+08:41:00 loaded 80 calibration rows
+08:41:01 worker 1 received batch 17
+08:41:02 worker 2 received batch 18
+08:41:03 worker 1 wrote 40 completions
+08:41:04 worker 2 recorded a timeout when the cache missed
+08:41:05 retrying batch 18 with a smaller concurrency limit
+08:41:07 worker 2 wrote 40 completions
+08:41:08 validation completed, 0 missing rows
