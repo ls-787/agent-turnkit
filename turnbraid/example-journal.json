@@ -1,0 +1,11 @@
+[
+  {
+    "key": "f61fdd863487e2a90c0ef078ecf37861a4c37d7780c574ea9ea77e3bc1fa95eb",
+    "result": {
+      "role": "tool",
+      "tool_call_id": "a",
+      "content": "wet"
+    },
+    "checksum": "8083aa47ee3a4df6d9dc3d69bbd36890746ddd2604a0708c1b9a63e4961c2397"
+  }
+]

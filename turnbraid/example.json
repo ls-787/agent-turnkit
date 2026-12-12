@@ -1,0 +1,12 @@
+[
+  {"role":"system","content":"Use public data."},
+  {"role":"user","content":"Hello"},
+  {"role":"assistant","content":"Hi!"},
+  {"role":"user","content":"Compare the forecasts."},
+  {"role":"assistant","content":null,"tool_calls":[
+    {"id":"a","type":"function","function":{"name":"rain","arguments":"{}"}},
+    {"id":"b","type":"function","function":{"name":"wind","arguments":"{}"}}
+  ]},
+  {"role":"tool","tool_call_id":"b","content":"calm"},
+  {"role":"tool","tool_call_id":"a","content":"wet"}
+]

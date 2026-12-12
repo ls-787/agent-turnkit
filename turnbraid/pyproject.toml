@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-turnbraid"
+version = "0.1.0"
+description = "Recover recorded tool results, then fit a complete conversation into a budget with a replayable cut receipt."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/agent-turnkit/tree/main/turnbraid"
+Issues = "https://github.com/ls-787/agent-turnkit/issues"
+
+[project.scripts]
+turnbraid = "turnbraid:main"
+
+[tool.setuptools]
+py-modules = ["turnbraid"]

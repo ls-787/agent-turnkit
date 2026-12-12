@@ -1,0 +1,36 @@
+{
+  "metrics": {
+    "duplicate_graph_rejected": 0,
+    "duplicate_samples": 290,
+    "duplicate_tb_rejected": 290,
+    "feasible": 2813,
+    "graph_valid": 2325,
+    "infeasible": 7838,
+    "late_graph_rejected": 0,
+    "late_samples": 290,
+    "late_tb_rejected": 290,
+    "lc_no_human": 7838,
+    "lc_optimal": 2813,
+    "missing_graph_rejected": 290,
+    "missing_samples": 290,
+    "missing_tb_rejected": 290,
+    "multiturn": 122,
+    "original_objects": 2813,
+    "orphan_graph_rejected": 0,
+    "orphan_samples": 290,
+    "orphan_tb_rejected": 290,
+    "parallel": 290,
+    "receipt_roundtrip": 2813,
+    "records": 2325,
+    "recovered_exactly": 290,
+    "tb_explicit_refusal": 7838,
+    "tb_optimal": 2813,
+    "tb_valid": 2325,
+    "wrong_scope_refused": 290
+  },
+  "versions": {
+    "langchain-core": "1.9.4",
+    "langgraph": "1.3.3",
+    "langgraph-prebuilt": "1.1.3"
+  }
+}
