@@ -1,0 +1,14 @@
+{
+  "budget": 182,
+  "required": ["policy"],
+  "cover": ["failure", "evidence"],
+  "items": [
+    {"id":"policy", "tokens":24, "value":0, "text":"Quote evidence and identify the schema in use."},
+    {"id":"schema-v1", "tokens":32, "value":2, "excludes":["schema-v2"], "text":"The legacy output used status."},
+    {"id":"schema-v2", "tokens":38, "value":3, "text":"The current output uses outcome and elapsed_ms."},
+    {"id":"log", "tokens":65, "value":17, "tags":["failure"], "requires":["schema-v2"], "text":"The latest export has a null outcome."},
+    {"id":"trace", "tokens":54, "value":12, "tags":["evidence"], "text":"The worker exited between export and assignment."},
+    {"id":"legacy", "tokens":91, "value":19, "tags":["failure","evidence"], "requires":["schema-v1"], "text":"A historical issue mentions an empty status field."},
+    {"id":"note", "tokens":30, "value":6, "text":"The current retry policy is three attempts."}
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "all": {
+    "calibrated": {
+      "coverage": 0.954944,
+      "max_shortfall": 27,
+      "mean_excess": 63.837,
+      "n": 799
+    },
+    "fixed_15": {
+      "coverage": 0.415519,
+      "max_shortfall": 79,
+      "mean_excess": 11.889,
+      "n": 799
+    },
+    "pooled": {
+      "coverage": 0.957447,
+      "max_shortfall": 27,
+      "mean_excess": 71.96,
+      "n": 799
+    },
+    "raw": {
+      "coverage": 0.130163,
+      "max_shortfall": 141,
+      "mean_excess": 3.196,
+      "n": 799
+    }
+  },
+  "by_route": {
+    "revision": "o200k-compact-v1",
+    "routes": {
+      "other": {
+        "below_target_windows": 313,
+        "calibrated": {
+          "coverage": 0.951079,
+          "max_shortfall": 27,
+          "mean_excess": 67.607,
+          "n": 695
+        },
+        "calibration_count": 1340,
+        "deferred": 0,
+        "first_below_target_end": 65,
+        "fixed_15_percent": {
+          "coverage": 0.415827,
+          "max_shortfall": 79,
+          "mean_excess": 12.469,
+          "n": 695
+        },
+        "raw": {
+          "coverage": 0.14964,
+          "max_shortfall": 141,
+          "mean_excess": 3.675,
+          "n": 695
+        },
+        "total": 695
+      },
+      "parallel": {
+        "below_target_windows": 0,
+        "calibrated": {
+          "coverage": 0.980769,
+          "max_shortfall": 2,
+          "mean_excess": 38.644,
+          "n": 104
+        },
+        "calibration_count": 186,
+        "deferred": 0,
+        "first_below_target_end": null,
+        "fixed_15_percent": {
+          "coverage": 0.413462,
+          "max_shortfall": 40,
+          "mean_excess": 8.01,
+          "n": 104
+        },
+        "raw": {
+          "coverage": 0.0,
+          "max_shortfall": 102,
+          "mean_excess": 0.0,
+          "n": 104
+        },
+        "total": 104
+      }
+    },
+    "target": "19/20",
+    "window": 50
+  },
+  "versions": {
+    "langchain-core": "1.9.4",
+    "tiktoken": "0.14.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "metrics": {
+    "bound_violations": 0,
+    "certified_at_10_nodes": 65,
+    "greedy_missed_feasible": 2,
+    "greedy_strictly_lower": 103,
+    "matching_infeasibility": 34,
+    "matching_optimum": 166,
+    "max_expansions": 112,
+    "same_value_as_greedy": 61,
+    "total": 200
+  },
+  "ortools": "9.15.6755"
+}
