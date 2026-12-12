@@ -1,0 +1,5 @@
+Notes
+The harness receives a batch.
+It groups tool results by call ID.
+Only complete exchanges can resume.
+This ends the trace.

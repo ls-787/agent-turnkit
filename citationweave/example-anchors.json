@@ -1,0 +1,21 @@
+[
+  {
+    "schema": 1,
+    "id": "pairing",
+    "source": "notes.md",
+    "file_hash": "7a4e6458683652dfabbd60677c3573b8b5a0fa8e53cd1a4388af290b4666ff1c",
+    "start": 3,
+    "lines": [
+      "cc9d6834e5b1fdbd645be378177e2e8a01ce6a67ba39a031010295f2d75247f9",
+      "0aa51a8a395c03d96bfb9b0a2192be1dff126a22e718e4969ded286941e8c1eb"
+    ],
+    "before": [
+      "586823081e2020e0453e48873d6e09f3ea73fbf616c89967556da2699e0718a2",
+      "8a7525b1492fb84833f5c4a69b30f4bfbb134f9b666b61a2c1872d63d234c085"
+    ],
+    "after": [
+      "7858a6c231a985032ca49dcc8a725903356ce7f6bfc9f130f91c4e649443644b"
+    ],
+    "copies": 1
+  }
+]

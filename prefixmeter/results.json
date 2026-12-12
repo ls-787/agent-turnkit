@@ -1,0 +1,138 @@
+{
+  "libcachesim": "0.3.5",
+  "scenarios": [
+    {
+      "block": 512,
+      "capacity": 128,
+      "disagreements": 0,
+      "hit_requests": 22051,
+      "input_tokens": 202940084,
+      "leave_one": false,
+      "policy": "forward",
+      "prefill_tokens": 137334964,
+      "requests": 23608,
+      "residency_ratio": 0.32461301,
+      "reuse_ratio": 0.32327335,
+      "tokens": {
+        "cold": 81911296,
+        "evicted": 49864704,
+        "expired": 0,
+        "reused": 65605120,
+        "stranded": 271872,
+        "tail": 5287092
+      },
+      "ttl_ms": null
+    },
+    {
+      "block": 512,
+      "capacity": 128,
+      "disagreements": 0,
+      "hit_requests": 22399,
+      "input_tokens": 202940084,
+      "leave_one": false,
+      "policy": "prefix",
+      "prefill_tokens": 136886964,
+      "requests": 23608,
+      "residency_ratio": 0.32548089,
+      "reuse_ratio": 0.32548089,
+      "tokens": {
+        "cold": 81911296,
+        "evicted": 49688576,
+        "expired": 0,
+        "reused": 66053120,
+        "stranded": 0,
+        "tail": 5287092
+      },
+      "ttl_ms": null
+    },
+    {
+      "block": 512,
+      "capacity": 1024,
+      "disagreements": 0,
+      "hit_requests": 23588,
+      "input_tokens": 202940084,
+      "leave_one": false,
+      "policy": "forward",
+      "prefill_tokens": 131399860,
+      "requests": 23608,
+      "residency_ratio": 0.35251894,
+      "reuse_ratio": 0.35251894,
+      "tokens": {
+        "cold": 81911296,
+        "evicted": 44201472,
+        "expired": 0,
+        "reused": 71540224,
+        "stranded": 0,
+        "tail": 5287092
+      },
+      "ttl_ms": null
+    },
+    {
+      "block": 512,
+      "capacity": 1024,
+      "disagreements": 0,
+      "hit_requests": 23588,
+      "input_tokens": 202940084,
+      "leave_one": false,
+      "policy": "prefix",
+      "prefill_tokens": 131399860,
+      "requests": 23608,
+      "residency_ratio": 0.35251894,
+      "reuse_ratio": 0.35251894,
+      "tokens": {
+        "cold": 81911296,
+        "evicted": 44201472,
+        "expired": 0,
+        "reused": 71540224,
+        "stranded": 0,
+        "tail": 5287092
+      },
+      "ttl_ms": null
+    },
+    {
+      "block": 512,
+      "capacity": 8192,
+      "disagreements": 0,
+      "hit_requests": 23595,
+      "input_tokens": 202940084,
+      "leave_one": false,
+      "policy": "forward",
+      "prefill_tokens": 109060276,
+      "requests": 23608,
+      "residency_ratio": 0.46308304,
+      "reuse_ratio": 0.46259865,
+      "tokens": {
+        "cold": 81911296,
+        "evicted": 21763584,
+        "expired": 0,
+        "reused": 93879808,
+        "stranded": 98304,
+        "tail": 5287092
+      },
+      "ttl_ms": null
+    },
+    {
+      "block": 512,
+      "capacity": 8192,
+      "disagreements": 0,
+      "hit_requests": 23595,
+      "input_tokens": 202940084,
+      "leave_one": false,
+      "policy": "prefix",
+      "prefill_tokens": 108961460,
+      "requests": 23608,
+      "residency_ratio": 0.46308557,
+      "reuse_ratio": 0.46308557,
+      "tokens": {
+        "cold": 81911296,
+        "evicted": 21763072,
+        "expired": 0,
+        "reused": 93978624,
+        "stranded": 0,
+        "tail": 5287092
+      },
+      "ttl_ms": null
+    }
+  ],
+  "trace_sha256": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71"
+}

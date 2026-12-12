@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "checkpoints": 336,
+    "comparisons": 144,
+    "correct_bases": 144,
+    "correct_final_keys": 144,
+    "matches": 96,
+    "paths": 96,
+    "same_end": 24,
+    "same_end_with_intermediate_tag_change": 24,
+    "threads": 24
+  },
+  "versions": {
+    "langgraph": "1.3.3",
+    "langgraph-checkpoint": "4.3.2"
+  }
+}

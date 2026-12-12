@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-prefixmeter"
+version = "0.1.0"
+description = "Replay prefix caches on token or Mooncake traces and explain why resident suffix blocks sometimes save no prefill."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/agent-turnkit/tree/main/prefixmeter"
+Issues = "https://github.com/ls-787/agent-turnkit/issues"
+
+[project.scripts]
+prefixmeter = "prefixmeter:main"
+
+[tool.setuptools]
+py-modules = ["prefixmeter"]

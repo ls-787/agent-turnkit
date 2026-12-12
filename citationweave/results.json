@@ -1,0 +1,16 @@
+{
+  "counts": {
+    "absent": 209,
+    "bad_quote_matches": 0,
+    "citationweave_exact": 10707,
+    "declared_stale": 209,
+    "examined": 12071,
+    "files": 33,
+    "git_exact": 10704,
+    "repeated": 1155,
+    "unchanged_line_number": 958,
+    "unique_pairs": 10707
+  },
+  "first": "c87d8789aedf7a8c51ed544c2d20a1d406e648e9",
+  "last": "f6a4ffba148ffb5383be51f3e37232db67352e0c"
+}

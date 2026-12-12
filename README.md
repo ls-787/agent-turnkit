@@ -2,9 +2,19 @@
 
 **对话状态与上下文预算** · [MIT](LICENSE) · Python 3.9+ · Standard library at runtime
 
-A model can answer the next turn only if its history still makes sense. Start with the exact messages, preserve the links between tool calls and results, and check what survived a cut. These small, local tools let you reproduce a failure from an export before spending another model call.
+**What happened between the last tool call and the next model request?** Reconstruct the stream, recover recorded results, then cut a valid history. The tools also cover context selection, handoff review and prefix reuse. Everything runs locally.
 
-长会话里，工具结果、用户要求和文件修改记录都可能在压缩后丢失。这里的工具可以直接检查导出的对话，帮助定位丢失发生在哪一步。
+从模型流式响应到下一轮请求，逐步排查工具结果丢失、上下文超限和跨分支状态偏差。下表按问题选择项目。每个目录都有独立安装入口、测试和可复现的对照实验。
+
+[Run the walkthrough](walkthrough.py) · [Pick a workflow / 中文使用指南](GUIDE.md) · [CI](https://github.com/ls-787/agent-turnkit/actions/workflows/test.yml)
+
+```sh
+git clone https://github.com/ls-787/agent-turnkit.git
+cd agent-turnkit
+python walkthrough.py
+```
+
+The demo reconstructs two calls, stores 10,500 bytes of synthetic output, embeds a 298-byte preview, restores one recorded reply and fits the exchange in a five-message window. A damaged capture is rejected at event 2.
 
 ## Choose a tool · 按场景选择
 
@@ -17,6 +27,9 @@ A model can answer the next turn only if its history still makes sense. Start wi
 | [Contextloom](contextloom/) · [Evidence](contextloom/BENCHMARK.md) | Choose context under token, dependency, conflict and coverage constraints. Explain which evidence a forced inclusion displaces. | 在预算、依赖、互斥和覆盖约束下选取上下文，解释强制加入某条证据会挤掉哪些内容。 |
 | [Edittrail](edittrail/) · [Evidence](edittrail/BENCHMARK.md) | Reconstruct acknowledged file operations across Claude Code compactions and compare expected content with supplied snapshots. | 追溯跨越上下文压缩边界的文件操作，区分已确认、失败、未确认和内容不一致。 |
 | [Threadcarry](threadcarry/) · [Evidence](threadcarry/BENCHMARK.md) | Check a compacted todo list against a revisioned task ledger and propose a guarded JSON Patch for missing work. | 根据任务版本和完成证据检查压缩后的待办列表，在修复前验证列表没有被并发改写。 |
+| [Prefixmeter](prefixmeter/) · [Evidence](prefixmeter/BENCHMARK.md) | Replay prefix caches on token or Mooncake traces and explain why resident suffix blocks sometimes save no prefill. | 回放前缀缓存，区分真正复用、孤立后缀、冷启动、淘汰、过期和不足整块的 token。 |
+| [Citationweave](citationweave/) · [Evidence](citationweave/BENCHMARK.md) | Move line citations between source snapshots with hash-only anchors, explicit ambiguity and commit-pinned Markdown links. | 只保存行指纹就能跨版本定位引用。遇到内容变化或多处匹配时，保留证据供复核。 |
+| [Turnfork](turnfork/) · [Evidence](turnfork/BENCHMARK.md) | Compare LangGraph branches offline using field fingerprints, including changes that disappear from the final state. | 用字段指纹离线对比 LangGraph 检查点分支，追查最终状态中已经看不到的中间修改。 |
 
 ## Run one example · 快速上手
 

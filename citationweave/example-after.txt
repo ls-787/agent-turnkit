@@ -1,0 +1,7 @@
+Notes
+A retry can reuse cached input.
+A worker can terminate early.
+The harness receives a batch.
+It groups tool results by call ID.
+Only complete exchanges can resume.
+This ends the trace.

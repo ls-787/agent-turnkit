@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-turnfork"
+version = "0.1.0"
+description = "Compare LangGraph branches offline using field fingerprints, including changes that disappear from the final state."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/agent-turnkit/tree/main/turnfork"
+Issues = "https://github.com/ls-787/agent-turnkit/issues"
+
+[project.scripts]
+turnfork = "turnfork:main"
+
+[tool.setuptools]
+py-modules = ["turnfork"]
