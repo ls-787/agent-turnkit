@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ls787-deltaspool"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reassemble parallel function calls from captured Chat Completions SSE and trace broken arguments back to their original byte ranges."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,7 +17,10 @@ Source = "https://github.com/ls-787/agent-turnkit/tree/main/deltaspool"
 Issues = "https://github.com/ls-787/agent-turnkit/issues"
 
 [project.scripts]
-deltaspool = "deltaspool:main"
+deltaspool = "deltaspool:_entry"
 
 [tool.setuptools]
 py-modules = ["deltaspool"]
+
+[tool.setuptools.data-files]
+"share/ls787/deltaspool" = ["example*"]

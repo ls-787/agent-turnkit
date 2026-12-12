@@ -2,7 +2,7 @@
 
 Reassemble parallel function calls from captured Chat Completions SSE and trace broken arguments back to their original byte ranges.
 
-从原始 SSE 记录复原并行调用，把损坏的参数定位到对应事件和字节区间。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,21 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python deltaspool.py example.sse --audit
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "ok": true,
+  "events": 4,
+  "bytes": 698
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=deltaspool'
-deltaspool --help
+deltaspool --demo
 ```
 
 The example interleaves a forecast for Tokyo with a currency lookup. Audit mode returns a body digest and fragment positions. Omit `--audit` to include the reconstructed assistant messages and usage.
@@ -25,6 +35,12 @@ The example interleaves a forecast for Tokyo with a currency lookup. Audit mode 
 python deltaspool.py example-broken.sse --audit
 # {"ok":false,"code":"invalid_argument_json","event":2,"start":563,"end":731,"choice":0,"slot":1,"char":18}
 ```
+
+| Event, zero-based | Raw bytes, end excluded | Synthetic delta | Diagnosis |
+| ---: | --- | --- | --- |
+| 2 | [563, 731) | `{"index":1,"function":{"arguments":"!"}}` | Slot 1 appends an extra character after a complete object |
+
+The raw span covers the entire event. The `char` field measures a character in the assembled argument string. Keep raw fragments private on real captures. The bundled failure fixture is synthetic.
 
 [Reproduce the SDK comparison](BENCHMARK.md). Deltaspool and the OpenAI Python helper both reconstructed all 290 parallel examples. The fault experiment checks whether a damaged capture can be localized without printing raw arguments.
 

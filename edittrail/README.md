@@ -2,7 +2,7 @@
 
 Reconstruct acknowledged file operations across Claude Code compactions and compare expected content with supplied snapshots.
 
-追溯跨越上下文压缩边界的文件操作，区分已确认、失败、未确认和内容不一致。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,26 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python edittrail.py example.jsonl --root /demo --hashes example-hashes.json --summary
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "counts": {
+    "acknowledged": 4,
+    "failed": 1
+  },
+  "snapshots": {
+    "matches": 1,
+    "differs": 1
+  }
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=edittrail'
-edittrail --help
+edittrail --demo
 ```
 
 The demo contains four acknowledged operations and one failure. One file matches the final derived hash. The other differs. Drop `--summary` to see the supporting call and result line numbers.
@@ -56,7 +71,18 @@ The default tip is the last non-sidechain assistant or user entry in file order.
 
 Write, Edit and MultiEdit replay is limited to exact substitutions and 8 Mi characters per derived file. NotebookEdit is tracked without simulating notebook serialization. Shell commands and indirect filesystem effects are outside the evidence model. Relative paths use each record's working directory. Paths outside the supplied root are counted separately.
 
-By default a completed report exits 0. Strict mode rejects missing ancestors as input errors and exits 1 for unresolved calls, out-of-scope paths, orphan replies or snapshot differences. Malformed input exits 2. A full report includes relative paths, entry UUIDs and digests. Use `--summary` when sharing aggregate counts. The input transcript stays in process memory during analysis.
+By default a completed report exits 0. Strict mode rejects missing ancestors as input errors. It exits 1 for unresolved calls, out-of-scope paths, orphan replies or files whose expected digest cannot be derived. Without `--hashes`, an exactly derived digest can pass strict mode even though no external comparison was requested. With `--hashes`, each tracked file needs a matching supplied digest. An ambiguous edit is unresolved even if a hash was supplied.
+
+For CI, `--require-match` implies strict mode and requires `--hashes`, at least one tracked file, no extra supplied paths and every digest matching. `untracked_hashes` counts extra paths without printing them. A mismatch or unknown result exits 1. Missing required arguments exit 2.
+
+| Supplied snapshot | Normal report | Strict with hashes | Require match |
+| --- | ---: | ---: | ---: |
+| All tracked files match exactly | 0 | 0 | 0 |
+| A tracked hash differs | 0 | 1 | 1 |
+| Missing hash or ambiguous replacement | 0 | 1 | 1 |
+| Matching tracked files plus unrelated hashes | 0 | 0 | 1 |
+
+This table assumes otherwise complete and valid evidence. Malformed input exits 2. A full report includes relative paths, entry UUIDs and digests. Use `--summary` when sharing aggregate counts. The input transcript stays in process memory during analysis.
 
 ## Background and tests
 

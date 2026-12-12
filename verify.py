@@ -12,6 +12,10 @@ for project in projects:
     run = subprocess.run([sys.executable, "-B", "-m", "unittest", suite], cwd=project)
     if run.returncode:
         failed.append(project.name)
+if (ROOT / "test_integration.py").is_file() and not failed:
+    checks = subprocess.run([sys.executable, "-B", "-m", "unittest", "test_integration.py"],cwd=ROOT)
+    if checks.returncode:
+        failed.append("integration")
 if (ROOT / "walkthrough.py").is_file() and not failed:
     demo = subprocess.run([sys.executable, "-B", "walkthrough.py"], cwd=ROOT)
     if demo.returncode:

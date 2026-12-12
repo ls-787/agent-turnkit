@@ -153,3 +153,44 @@ class Trail(unittest.TestCase):
         self.assertEqual(run.returncode, 1)
         self.assertNotIn(b".txt", run.stdout)
         self.assertEqual(json.loads(run.stdout)["snapshots"]["differs"], 1)
+
+
+class SnapshotPolicy(unittest.TestCase):
+    def invoke(self, rows, *args):
+        return subprocess.run(
+            [sys.executable, str(HERE / "edittrail.py"), "-", "--root", "/demo", *args],
+            text=True,
+            input="\n".join(map(json.dumps, rows)),
+            capture_output=True,
+            timeout=10,
+        )
+
+    def test_ambiguous_patch_is_not_verified(self):
+        rows = deepcopy(ROWS[:5])
+        rows[1]["message"]["content"][0]["input"]["content"] = "draft draft"
+        outcome = self.invoke(
+            rows, "--hashes", str(HERE / "example-hashes.json"), "--strict"
+        )
+        data = json.loads(outcome.stdout)
+        self.assertEqual(data["files"][0]["snapshot"], "unknown")
+        self.assertIn("ambiguous_patch", outcome.stdout)
+        self.assertEqual(outcome.returncode, 1)
+        self.assertEqual(self.invoke(rows).returncode, 0)
+
+    def test_require_all_supplied_and_tracked_files(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "hashes.json"
+            args = ["--hashes", str(f), "--require-match", "--summary"]
+            f.write_text(json.dumps({"note-0.txt": FILES["note-0.txt"]}))
+            self.assertEqual(self.invoke(ROWS[:5], *args).returncode, 0)
+            f.write_text(json.dumps({"note-0.txt": "0" * 64}))
+            self.assertEqual(self.invoke(ROWS[:5], *args).returncode, 1)
+            f.write_text(json.dumps(FILES))
+            extra = self.invoke(ROWS[:5], *args)
+            self.assertEqual(extra.returncode, 1)
+            self.assertEqual(json.loads(extra.stdout)["untracked_hashes"], 1)
+            f.write_text("{}")
+            self.assertEqual(self.invoke(ROWS[:5], *args).returncode, 1)
+            self.assertEqual(self.invoke(ROWS[:5], "--require-match").returncode, 2)

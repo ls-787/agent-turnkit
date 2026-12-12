@@ -2,7 +2,7 @@
 
 Calibrate token reserves per request route and decide when a harness should fit, trim or measure again.
 
-按请求类型校准输入 token 余量。输出可直接放入、需要裁剪或需要精确计数的判断。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,16 +12,29 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python tokenmargin.py plan example-card.json --route chat --revision demo --estimate 830 --context 1024 --output 128
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "upper": 995,
+  "available": 896,
+  "action": "trim",
+  "shortfall": 99
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=tokenmargin'
-tokenmargin --help
+tokenmargin --demo
 ```
 
 The demo has room for 896 input tokens. With an estimate of 830, the calibrated upper bound is 995. The result requests 99 tokens of headroom. Recompute the estimate after changing the prompt. A 99-token difference in the bound does not necessarily mean deleting 99 tokens of source text.
 
 [See the calibration trade-off](BENCHMARK.md) on 799 held-out records, including a pooled control and a fixed percentage baseline.
+
+On a [real time-split trace](BENCHMARK.md#time-and-session-holdout-from-provider-logs), the calibrated margin covered 94.22% of the 1,696 holdout requests with usable intervals. Another 946 requests needed a fallback. A fixed +15% covered all scored requests but reserved more space. Recalibrate when the model, estimator, tool template or provider changes. Keep unmatched routes out of any claimed coverage denominator.
 
 ## Calibrate once, audit separately
 

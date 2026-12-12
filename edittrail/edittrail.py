@@ -311,10 +311,19 @@ def main(argv: Optional[list[str]] = None) -> int:
     p.add_argument(
         "--strict",
         action="store_true",
-        help="fail on missing ancestors or unresolved evidence",
+        help="reject broken ancestry, unresolved edits and unknown or differing requested snapshots",
+    )
+    p.add_argument(
+        "--require-match",
+        action="store_true",
+        help="also require an exact nonempty match of tracked files and supplied --hashes",
     )
     p.add_argument("--summary", action="store_true", help="omit operation and path details")
     a = p.parse_args(argv)
+    if a.require_match and not a.hashes:
+        p.error("--require-match needs --hashes")
+    if a.require_match:
+        a.strict = True
     try:
         hashes = json.loads(Path(a.hashes).read_text(encoding="utf8")) if a.hashes else None
         if a.transcript == "-":
@@ -333,7 +342,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         uncertain = uncertain or bool(
             report["excluded_paths"] or report["unpaired_result_ids"]
         )
-        uncertain = uncertain or any(f["snapshot"] == "differs" for f in report["files"])
+        tracked = {f["path"] for f in report["files"]}
+        report["untracked_hashes"] = len(set(hashes or {}) - tracked)
+        uncertain = uncertain or any(
+            f["expected_sha256"] is None
+            or (hashes is not None and f["snapshot"] != "matches")
+            for f in report["files"]
+        )
+        if a.require_match:
+            uncertain = uncertain or not tracked or bool(report["untracked_hashes"])
         if a.summary:
             report["snapshots"] = dict(Counter(f["snapshot"] for f in report.pop("files")))
             del report["operations"], report["leaf"]
@@ -344,5 +361,41 @@ def main(argv: Optional[list[str]] = None) -> int:
     return 2
 
 
+def _entry() -> int:
+    """Run the sample from source or from the installed wheel, independent of cwd."""
+    import sys
+    from pathlib import Path
+
+    if sys.argv[1:] != ["--demo"]:
+        if sys.argv[1:] in (["--help"], ["-h"]):
+            print("Run the bundled example with edittrail --demo.")
+        return main()
+    samples = Path(__file__).resolve().parent
+    if (
+        not (samples / "example-hashes.json").is_file()
+        or not (samples / "pyproject.toml").is_file()
+    ):
+        from importlib.metadata import distribution
+
+        dist = distribution("ls787-edittrail")
+        suffix = "share/ls787/edittrail/example-hashes.json"
+        match = next((f for f in dist.files or [] if f.as_posix().endswith(suffix)), None)
+        if match is None:
+            raise SystemExit(
+                "Demo data unavailable. Install a wheel or use the source directory."
+            )
+        samples = Path(str(dist.locate_file(match))).parent
+    return main(
+        [
+            str(samples / "example.jsonl"),
+            "--root",
+            "/demo",
+            "--hashes",
+            str(samples / "example-hashes.json"),
+            "--summary",
+        ]
+    )
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(_entry())

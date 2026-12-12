@@ -2,7 +2,7 @@
 
 Recover recorded tool results, then fit a complete conversation into a budget with a replayable cut receipt.
 
-从可信执行日志补回缺失的工具结果，按完整轮次裁剪对话，并用可复核的记录重放裁剪结果。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,24 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python turnbraid.py example.json --check
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "prefix": 1,
+  "turn_starts": [
+    1,
+    3
+  ],
+  "faults": []
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=turnbraid'
-turnbraid --help
+turnbraid --demo
 ```
 
 The supplied chat has two weather calls. Wind returns first, then rain. The check prints `{"prefix": 1, "turn_starts": [1, 3], "faults": []}`. The interrupted version lost the rain reply.
@@ -91,10 +104,36 @@ assert selected[-1] is native[-1]
 - `--max-bytes` measures compact UTF-8 JSON without a trailing newline. `plan(counter=fn, max_units=n)` requires a deterministic, nondecreasing integer cost when older turns are added. Budget tool definitions and provider framing separately. Precomputation is linear in the input, followed by logarithmically many full counter calls.
 - Exit 0 means success. Exit 1 reports structural findings. Exit 2 indicates invalid input, uncertain recovery, stale replay, an existing receipt path or an impossible budget. Faults at end of input use the array length. An unresolved exchange anywhere blocks trimming.
 - The execution journal records exact results, which can contain private data. Store it with the same controls as the source conversation. Keys bind the ordered call JSON, dialect and run scope. Use a unique scope per branch. Checksums detect accidental changes. They do not authenticate the writer.
+- Default recovery fills gaps and validates structural pairing. It leaves the contents of existing replies untouched. To verify those against trusted records as well, set `require_match=True` or pass `--require-match`. The optional check compares the entire result object or result block, including metadata. JSON object key order is ignored for reply comparison, array and scalar representations still matter. Call lookup and journal checksums preserve key order.
 - Recovery accepts only missing results. Conflicting records, ambiguous IDs or missing evidence stop the whole operation. For Claude, recovered blocks precede accompanying user text. Multiple missing siblings follow call order. Existing messages are reused. Copy them before later mutation.
 - A cut receipt holds hashes, counts and turn positions. Keep the source separately. Replaying requires identical compact JSON, including property order. Replay after recovery uses the repaired source. The receipt is a consistency check, never a backup.
 
 The parser validates client tool geometry. Provider-specific schemas, server tools, live streams and legacy function messages require separate validation.
+
+## Compare every reply before continuing
+
+```python
+from turnbraid import reconcile
+from copy import deepcopy
+
+both = [entry, record(scope, history[4]["tool_calls"][1], history[5])]
+safe = recover(interrupted, both, scope=scope, require_match=True)
+assert safe == history
+changed = deepcopy(interrupted)
+changed[5]["content"] = "storm"
+report = reconcile(changed, both, scope=scope)
+assert [x["state"] for x in report] == ["restorable", "conflict"]
+```
+
+| State | Reply in export | Trusted record | Action |
+| --- | --- | --- | --- |
+| match | yes | identical | Retain |
+| restorable | no | valid | Restore from the journal |
+| conflict | yes | differs | Stop and investigate |
+| unrecorded | yes | absent | Obtain independent evidence |
+| missing | no | absent | Stop before retrying |
+
+Run `python turnbraid.py example-interrupted.json --scope demo --journal example-journal.json --require-match --check` to see an intentional stop. The sample journal only covers the absent reply. This preflight reports each call ID and state, omits reply payloads and exits 1 for a blocked plan. Without `--check` the same blocked recovery exits 2 without emitting a new history. Supply [the complete synthetic journal](example-complete.json) to try the successful path. Replaying a recorded result has no power to confirm whether an external effect occurred.
 
 ## Background and tests
 

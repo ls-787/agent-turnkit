@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ls787-tokenmargin"
-version = "0.1.0"
+version = "0.2.0"
 description = "Calibrate token reserves per request route and decide when a harness should fit, trim or measure again."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,7 +17,10 @@ Source = "https://github.com/ls-787/agent-turnkit/tree/main/tokenmargin"
 Issues = "https://github.com/ls-787/agent-turnkit/issues"
 
 [project.scripts]
-tokenmargin = "tokenmargin:main"
+tokenmargin = "tokenmargin:_entry"
 
 [tool.setuptools]
 py-modules = ["tokenmargin"]
+
+[tool.setuptools.data-files]
+"share/ls787/tokenmargin" = ["example*"]

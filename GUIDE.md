@@ -15,7 +15,20 @@ Deltaspool ──► Turnbraid.inspect ──► Turnbraid.recover ──► Tur
 
 - Start with [Deltaspool](deltaspool/) when a capture contains malformed arguments. An event number plus byte range narrows the search without copying the full argument string into a ticket.
 - If the call is valid, check whether the executor durably recorded its outcome. [Resultpocket](resultpocket/) lets you keep the large body out of the conversation. Persist that binding before the chat checkpoint.
-- [Turnbraid](turnbraid/) verifies all sibling results before trimming. Restore only from a trusted run-specific journal. If the outcome is unknown, stop at reconciliation. Retrying a tool may repeat its external effect.
+- [Turnbraid](turnbraid/) checks ID pairing and protocol order across the complete history. The walkthrough **also** supplies `require_match=True` to compare the surviving result object with its trusted entry before recovering the other one. Without this option a changed but well-paired sibling remains untouched. The log must come from a separate, trusted run-specific source. Retrying an uncertain tool can repeat an external effect.
+
+### Try the three stops
+
+Run `python walkthrough.py --json` to inspect IDs and preflight outcomes without embedding the stored tool payload in the report. The main example reconstructs two calls from a captured synthetic SSE body. It never executes them. The forecast response is deliberately removed from the conversation while a short price response remains.
+
+| Evidence | What happens |
+| --- | --- |
+| Both receipts available and price agrees | Reattach the forecast preview and trim the repaired turn |
+| Forecast result missing in the history and journal | Stop with `missing` and reconcile against the external service |
+| Price result present only in the history | Stop with `unrecorded` and find an independent receipt |
+| Recorded price differs from the history | Stop with `conflict` and investigate before continuing |
+
+In a real integration, create each journal entry with `record(scope, original_call, exact_reply, dialect=...)` at tool completion. Persist the result and journal before writing the conversation checkpoint. Scope must identify the run and branch. Match the original call object exactly. Reconstructing a journal from the same history you want to check provides no independent evidence. Use `recover(..., require_match=True)` before calling `plan`. [Complete adapter example](turnbraid/#compare-every-reply-before-continuing).
 
 **工具返回不完整。** 先区分传输中断、执行结果未落盘、恢复历史时丢失三种情况。前两种情况不能靠填写一个虚构的成功结果修复。日志可能含有敏感信息，排查时优先使用只含位置的诊断。
 

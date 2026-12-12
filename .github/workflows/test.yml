@@ -7,12 +7,12 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.11', '3.14']
+        python: ['3.9', '3.11', '3.14']
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -21,10 +21,5 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python verify.py
-      - name: Build and install each CLI without runtime dependencies
-        run: |
-          for config in */pyproject.toml; do
-            project=$(dirname "$config")
-            python -m pip install --no-deps "./$project"
-            "$project" --help > /dev/null
-          done
+      - name: Check installed examples, published output and failures in an empty directory
+        run: python smoke.py --install

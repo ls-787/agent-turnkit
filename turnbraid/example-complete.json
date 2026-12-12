@@ -1,0 +1,20 @@
+[
+  {
+    "key": "f61fdd863487e2a90c0ef078ecf37861a4c37d7780c574ea9ea77e3bc1fa95eb",
+    "result": {
+      "role": "tool",
+      "tool_call_id": "a",
+      "content": "wet"
+    },
+    "checksum": "8083aa47ee3a4df6d9dc3d69bbd36890746ddd2604a0708c1b9a63e4961c2397"
+  },
+  {
+    "key": "57bbca539aeea5d04be08b44985395c6dad0ff085ff3bf3a7c656c5ad9164d77",
+    "result": {
+      "role": "tool",
+      "tool_call_id": "b",
+      "content": "calm"
+    },
+    "checksum": "a41f89c3d6d3762bde46aacefe5d43ad7d56ca01dcd873b7e1b46b977899b961"
+  }
+]

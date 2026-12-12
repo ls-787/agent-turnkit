@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ls787-citationweave"
-version = "0.1.0"
+version = "0.2.0"
 description = "Move line citations between source snapshots with hash-only anchors, explicit ambiguity and commit-pinned Markdown links."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,7 +17,10 @@ Source = "https://github.com/ls-787/agent-turnkit/tree/main/citationweave"
 Issues = "https://github.com/ls-787/agent-turnkit/issues"
 
 [project.scripts]
-citationweave = "citationweave:main"
+citationweave = "citationweave:_entry"
 
 [tool.setuptools]
 py-modules = ["citationweave"]
+
+[tool.setuptools.data-files]
+"share/ls787/citationweave" = ["example*"]

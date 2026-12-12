@@ -7,6 +7,11 @@
     "examined": 12071,
     "files": 33,
     "git_exact": 10704,
+    "repeat_abstained": 230,
+    "repeat_conflicts_with_git_when_both_match": 3,
+    "repeat_multi_candidate": 1149,
+    "repeat_returned_matching_span": 925,
+    "repeat_wrong_span": 0,
     "repeated": 1155,
     "unchanged_line_number": 958,
     "unique_pairs": 10707

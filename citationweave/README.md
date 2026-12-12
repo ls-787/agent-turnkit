@@ -2,7 +2,7 @@
 
 Move line citations between source snapshots with hash-only anchors, explicit ambiguity and commit-pinned Markdown links.
 
-只保存行指纹就能跨版本定位引用。遇到内容变化或多处匹配时，保留证据供复核。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,12 +12,31 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python citationweave.py resolve example-anchors.json --doc notes.md=example-after.txt
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "0.id": "pairing",
+  "0.state": "relocated",
+  "0.basis": "unique_span",
+  "0.match": {
+    "path": "notes.md",
+    "start": 5,
+    "end": 6,
+    "before": 1,
+    "after": 1
+  }
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=citationweave'
-citationweave --help
+citationweave --demo
 ```
+
+A saved span manifest lets you recheck quotes using only the new files, even if the old repository is unavailable. Among 1,155 repeated-text cases the comparison withheld 230 placements. Correct occurrence identity cannot always be established from text. [See abstentions and disagreements](BENCHMARK.md#what-happens-when-the-quote-repeats).
 
 Two lines were inserted near the top of the example. The citation previously on lines 3–4 now resolves to 5–6. [See the comparison with Git hunk mapping on 33 files](BENCHMARK.md).
 

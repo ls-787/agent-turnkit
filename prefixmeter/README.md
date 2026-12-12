@@ -2,7 +2,7 @@
 
 Replay prefix caches on token or Mooncake traces and explain why resident suffix blocks sometimes save no prefill.
 
-回放前缀缓存，区分真正复用、孤立后缀、冷启动、淘汰、过期和不足整块的 token。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,22 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python prefixmeter.py example.jsonl --block 2 --capacity 2 --target 0.2
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "scenarios.0.policy": "forward",
+  "scenarios.0.tokens.reused": 0,
+  "scenarios.0.tokens.stranded": 4,
+  "scenarios.1.tokens.reused": 8
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=prefixmeter'
-prefixmeter --help
+prefixmeter --demo
 ```
 
 The sample starts with two identical eight-token requests. Only two two-token blocks fit between arrivals. Forward insertion keeps the suffix, leaving zero reusable tokens on the repeat. Prefix priority keeps the first four tokens. [See the full Mooncake replay](BENCHMARK.md) for the magnitude on real agent traffic.
@@ -25,6 +36,18 @@ The sample starts with two identical eight-token requests. Only two two-token bl
 python prefixmeter.py example.jsonl --block 2 --capacity 2 --policy forward --timeline
 python prefixmeter.py example.jsonl --block 2 --capacity 1 2 4 --ttl-ms 4 --target 0.25
 ```
+
+The first two requests contain the same four blocks, with room for only two.
+
+```text
+Block                  [11 12] [21 22] [31 32] [41 42]
+Forward at next read    absent  absent  present present
+Usable prefix           0       0       0       0
+Prefix-first retention  present present absent  absent
+Usable prefix           2       2       0       0
+```
+
+Both policies have four resident tokens before the second request. Only a contiguous prefix can be used. These simulated token counts are separate from wall-clock prefill performance.
 
 ## Two trace formats
 

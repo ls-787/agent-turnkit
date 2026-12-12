@@ -27,6 +27,19 @@ python benchmark.py --verify
 
 The generator uses seeds 0–199, sizes 10, 16, 22 and 28, three evidence tags, one fixed item, random prerequisites, sparse conflicts and a budget of 16 times the item count. The CP-SAT model in [benchmark.py](benchmark.py) uses individual Boolean implications, pairwise exclusions and coverage constraints. It does not use Contextloom's dependency closures. A separate unit test enumerates every subset for 240 small graphs including cycles.
 
+## How much can an early stop leave unresolved?
+
+Run `python integration.py` in the same environment to repeat this optional timing study. Each row uses 50 fixtures. Elapsed time is the median across per-instance medians of seven construction and full-solve runs using a local monotonic clock on Darwin arm64, Python 3.13.18. Gaps are from separate ten-node runs, in units of declared utility. Only runs with an incumbent contribute to the maximum gap.
+
+| Candidates | Median full solve, µs | Incumbents at ten nodes | Largest upper bound minus incumbent |
+| ---: | ---: | ---: | ---: |
+| 10 | 48.6 | 27 | 8 |
+| 16 | 97.6 | 42 | 84 |
+| 22 | 170.8 | 47 | 198 |
+| 28 | 261.9 | 50 | 289 |
+
+All other runs proved infeasible on this workload. Timing varies with system load and is excluded from deterministic verification. A bound gap is a ceiling on possible improvement. It does not measure lost answer quality.
+
 ## What this comparison supports
 
 Choose Contextloom for a small, already retrieved candidate set when the harness needs a local explanation for an exclusion, a bounded fallback and no optimization library at runtime. Choose CP-SAT for large instances, richer constraints or general solver tooling. Search time and memory can grow exponentially. The benchmark uses synthetic integer utilities. It measures combinatorial correctness, without testing ranking quality, model answers or end-to-end RAG accuracy.

@@ -85,6 +85,13 @@ def run(repo):
                 stats["declared_stale"] += int(report["state"] == "stale")
             else:
                 stats["repeated"] += 1
+                stats["repeat_abstained"] += int(loc is None)
+                stats["repeat_returned_matching_span"] += int(loc in answer)
+                stats["repeat_wrong_span"] += int(loc is not None and loc not in answer)
+                stats["repeat_multi_candidate"] += int(len(answer) > 1)
+                stats["repeat_conflicts_with_git_when_both_match"] += int(
+                    loc in answer and git_line in answer and loc != git_line
+                )
             stats["bad_quote_matches"] += int(loc is not None and loc not in answer)
     return dict(first=FIRST, last=LAST, counts=dict(sorted(stats.items())))
 

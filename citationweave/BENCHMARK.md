@@ -21,6 +21,10 @@ The measured advantage over hunk translation is small. The main operational bene
 3. Use [Git diff](https://git-scm.com/docs/git-diff) with Myers, zero context and indentation heuristic disabled. The baseline offsets completely unchanged ranges by prior hunk sizes and abstains on intersections. This is a documented mapping policy, not a measurement of GitHub's internal review anchor implementation.
 4. Resolve each fingerprint against its corresponding target file. Count unique pairs and absent spans separately. The code includes separate controlled tests for renames and duplicate resolution.
 
+## What happens when the quote repeats?
+
+Of 1,155 anchors repeated on at least one side, **230 (19.91%)** were left unresolved. The other 925 selected text spans exactly equal to the quote. None selected a mismatching quote. The target contained more than one candidate in 1,149 cases. In **three** cases the selected location and the Git translation both matched the quote yet pointed to different copies. Without labeled source identity, an exact text match cannot establish whether the right occurrence was chosen. The wrong-occurrence rate is unknown. Prefer manual review for repeated passages where provenance matters.
+
 ## Reproduce
 
 ```sh

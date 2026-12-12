@@ -8,12 +8,14 @@ ROOT = Path(__file__).resolve().parent
 for tool in ("deltaspool", "resultpocket", "turnbraid"):
     sys.path.insert(0, str(ROOT / tool))
 
+import argparse
+
 from deltaspool import InvalidStream, decode
 from resultpocket import Pocket, wire
-from turnbraid import inspect, plan, record, recover, replay
+from turnbraid import inspect, plan, reconcile, record, recover, replay
 
 
-def main():
+def scenario():
     # No tool is invoked. Each reply comes from an explicit synthetic fixture.
     raw = (ROOT / "deltaspool" / "example.sse").read_bytes()
     result = decode(raw[i : i + 17] for i in range(0, len(raw), 17))
@@ -37,7 +39,10 @@ def main():
             "tool_call_id": price["id"],
             "content": "125 JPY",
         }
-        journal = [record(scope, forecast, forecast_reply)]
+        journal = [
+            record(scope, forecast, forecast_reply),
+            record(scope, price, price_reply),
+        ]
         interrupted = [
             {"role": "system", "content": "Cite the tool output."},
             {"role": "user", "content": "Hello."},
@@ -48,7 +53,25 @@ def main():
         ]
         fault = inspect(interrupted).faults[0]
         assert fault.code == "pending_at_end" and fault.ids == (forecast["id"],)
-        complete = recover(interrupted, journal, scope=scope)
+        stopped = {}
+        altered = interrupted[:-1] + [dict(price_reply, content="different price")]
+        for case, rows, proof in [
+            ("missing", interrupted, journal[1:]),
+            ("unrecorded", interrupted, journal[:1]),
+            ("conflict", altered, journal),
+        ]:
+            statuses = reconcile(rows, proof, scope=scope)
+            if not any(r["state"] == case for r in statuses):
+                raise RuntimeError("incorrect preflight")
+            try:
+                recover(rows, proof, scope=scope, require_match=True)
+            except ValueError as exc:
+                if case not in str(exc):
+                    raise
+                stopped[case] = statuses
+            else:
+                raise RuntimeError("continued without sufficient evidence")
+        complete = recover(interrupted, journal, scope=scope, require_match=True)
         cut = plan(complete, max_messages=5, max_bytes=1000)
         assert cut.indices == [0, 3, 4, 5, 6]
         assert replay(complete, cut.receipt) == cut.messages
@@ -62,20 +85,34 @@ def main():
     else:
         raise AssertionError("damaged stream was accepted")
 
+    return {
+        "reconciliation": reconcile(interrupted, journal, scope=scope),
+        "stopped": stopped,
+        "calls": len(assistant["tool_calls"]),
+        "raw_result_bytes": len(payload),
+        "preview_content_bytes": len(wire(forecast_reply["content"])),
+        "recovered": len(complete) - len(interrupted),
+        "window_messages": len(cut.messages),
+        "window_bytes": cut.receipt["bytes"],
+        "bad_event": failure["event"],
+    }
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--json", action="store_true")
+    args = p.parse_args()
+    r = scenario()
+    if args.json:
+        print(json.dumps(r, indent=2))
+        return
     print(
-        json.dumps(
-            {
-                "calls": len(assistant["tool_calls"]),
-                "raw_result_bytes": len(payload),
-                "preview_content_bytes": len(wire(forecast_reply["content"])),
-                "recovered": len(complete) - len(interrupted),
-                "window_messages": len(cut.messages),
-                "window_bytes": cut.receipt["bytes"],
-                "bad_event": failure["event"],
-            },
-            indent=2,
-        )
+        f"{r['calls']} calls reconstructed, {r['recovered']} reply restored, {r['window_messages']} messages kept"
     )
+    print(
+        f"{r['raw_result_bytes']:,} original bytes, {r['preview_content_bytes']} bytes in the quoted preview"
+    )
+    print("Recovery blocked on " + ", ".join(r["stopped"]))
 
 
 if __name__ == "__main__":

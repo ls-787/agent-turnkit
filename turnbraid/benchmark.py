@@ -104,6 +104,88 @@ def mutations(row, scope, stats):
         stats["wrong_scope_refused"] += 1
 
 
+def recovery_matrix():
+    """Long synthetic histories use frequent missing siblings and one damaged survivor."""
+    checks = {}
+    for dialect in ("chat", "messages", "responses"):
+        rows = []
+        complete = []
+        log = []
+        scope = f"{dialect}:case"
+        for n in range(96):
+            calls = []
+            replies = []
+            request = dict(role="user", content=f"question {n}")
+            rows.append(request)
+            complete.append(request)
+            for j in range(3):
+                key = f"p{n}-{j}"
+                text = f"result {n}-{j}"
+                if dialect == "messages":
+                    call = dict(type="tool_use", name="lookup", id=key, input={"row": j})
+                    reply = dict(type="tool_result", tool_use_id=key, content=text)
+                elif dialect == "responses":
+                    call = dict(
+                        type="function_call",
+                        name="lookup",
+                        call_id=key,
+                        arguments=json.dumps({"row": j}),
+                    )
+                    reply = dict(type="function_call_output", call_id=key, output=text)
+                else:
+                    call = dict(
+                        id=key,
+                        type="function",
+                        function=dict(name="lookup", arguments=json.dumps({"row": j})),
+                    )
+                    reply = dict(role="tool", tool_call_id=key, content=text)
+                calls.append(call)
+                replies.append(reply)
+                log.append(record(scope, call, reply, dialect=dialect))
+            if dialect == "messages":
+                frames = [dict(role="assistant", content=calls)]
+                kept = [dict(role="user", content=replies[2:])]
+                expected = [dict(role="user", content=replies)]
+            else:
+                frames = (
+                    calls
+                    if dialect == "responses"
+                    else [dict(role="assistant", tool_calls=calls)]
+                )
+                kept = replies[2:]
+                expected = kept + replies[:2]
+            final = dict(role="assistant", content="done")
+            rows.extend([*frames, *kept, final])
+            complete.extend([*frames, *expected, final])
+        kwargs = dict(scope=scope, dialect=dialect, require_match=True)
+        actual = recover(rows, log, **kwargs)
+        if actual != complete:
+            raise RuntimeError("cross-protocol restoration mismatch")
+        broken = json.loads(json.dumps(rows))
+        if dialect == "messages":
+            broken[-2]["content"][0]["content"] = "changed"
+        else:
+            broken[-2]["output" if dialect == "responses" else "content"] = "changed"
+        stopped = []
+        for case, history, journal in [
+            ("conflict", broken, log),
+            ("unrecorded", rows, log[:-1]),
+            ("missing", rows, log[1:]),
+        ]:
+            try:
+                recover(history, journal, **kwargs)
+            except ValueError as exc:
+                if case not in str(exc):
+                    raise
+                stopped.append(case)
+            else:
+                raise RuntimeError("unsafe recovery for " + case)
+        checks[dialect] = dict(
+            calls=len(log), missing_restored=len(log) - 96, turns=96, stopped=stopped
+        )
+    return checks
+
+
 def run(rows):
     stats = Counter()
     for n, row in enumerate(rows):
@@ -130,6 +212,7 @@ def main():
             for pkg in ("langgraph-prebuilt", "langchain-core", "langgraph")
         },
         "metrics": stats,
+        "synthetic_long_histories": recovery_matrix(),
     }
     print(json.dumps(data, sort_keys=True, indent=2))
     if args.verify and data != json.loads(

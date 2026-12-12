@@ -2,7 +2,7 @@
 
 Choose context under token, dependency, conflict and coverage constraints. Explain which evidence a forced inclusion displaces.
 
-在预算、依赖、互斥和覆盖约束下选取上下文，解释强制加入某条证据会挤掉哪些内容。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,30 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python contextloom.py example.json --explain legacy
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "item": "legacy",
+  "exact_value_loss": 5,
+  "displaced": [
+    "schema-v2",
+    "log",
+    "trace"
+  ],
+  "introduced": [
+    "schema-v1",
+    "legacy",
+    "note"
+  ]
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=contextloom'
-contextloom --help
+contextloom --demo
 ```
 
 You have room for 182 tokens. A current log needs the current schema. A historical note requires an incompatible older schema. Ranked in isolation, the historical note looks appealing. Together, the log, current schema, trace and required instructions are worth **32** at a cost of **181**. Forcing the historical note into the bundle lowers the best score to **27**.

@@ -2,7 +2,7 @@
 
 Check a compacted todo list against a revisioned task ledger and propose a guarded JSON Patch for missing work.
 
-根据任务版本和完成证据检查压缩后的待办列表，在修复前验证列表没有被并发改写。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,11 +12,22 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python threadcarry.py example.jsonl --todos
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "0.content": "[tc:data@3] Freeze the deduplicated calibration set",
+  "0.status": "pending",
+  "1.status": "pending",
+  "2.status": "pending"
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=threadcarry'
-threadcarry --help
+threadcarry --demo
 ```
 
 The sample changes a dataset after an evaluation finished. Both the evaluation and the publication task return to pending. Only the dataset task is ready. A stale handoff still claims the run is complete.
@@ -27,6 +38,14 @@ python threadcarry.py example.jsonl --check example-resume.json
 ```
 
 The second command exits 1 with a proposed patch. The first operation tests the original list. The second replaces only `/todos`. No external state is changed. [See the LangChain comparison](BENCHMARK.md).
+
+| Stage | Data task | Evaluation | Publish | Can apply? |
+| --- | --- | --- | --- | --- |
+| Authoritative after dataset change | Pending at v3 | Pending at v3 | Pending | Ready to redo data |
+| Stale handoff | Completed at v2 | Completed at v2 | Missing | Repair proposed |
+| After tested patch | Pending at v3 | Pending at v3 | Restored | Clean if the head still agrees |
+
+A concurrent update breaks the patch's initial test or changes the source head. Stop and recompute against the new state. An unrelated local note stays present throughout.
 
 ## Use with a tool or checkpoint
 

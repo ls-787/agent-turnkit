@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ls787-resultpocket"
-version = "0.1.0"
+version = "0.2.0"
 description = "Page large tool outputs under an exact JSON byte cap, with scoped deduplication and verified range reads."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,7 +17,10 @@ Source = "https://github.com/ls-787/agent-turnkit/tree/main/resultpocket"
 Issues = "https://github.com/ls-787/agent-turnkit/issues"
 
 [project.scripts]
-resultpocket = "resultpocket:main"
+resultpocket = "resultpocket:_entry"
 
 [tool.setuptools]
 py-modules = ["resultpocket"]
+
+[tool.setuptools.data-files]
+"share/ls787/resultpocket" = ["example*"]

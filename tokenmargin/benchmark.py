@@ -69,12 +69,104 @@ def run(file):
     }
 
 
+def provider_usage(path):
+    """Use only request counts and timing from the first public trace week."""
+    from datetime import datetime, timezone
+
+    import pyarrow.parquet as pq
+
+    blob = Path(path)
+    expected = "6772d28dee9df407dac2064cf5758a481baf1b8576600965a8cbf47266844d90"
+    if hashlib.sha256(blob.read_bytes()).hexdigest() != expected:
+        raise ValueError("incorrect usage file checksum")
+    rows = pq.read_table(
+        blob,
+        columns=[
+            "start_ms",
+            "end_ms",
+            "session_id",
+            "step",
+            "role_tokens",
+            "prompt_tokens",
+            "model",
+            "provider",
+        ],
+    ).to_pylist()
+    cutoff = int(datetime(2026, 5, 21, tzinfo=timezone.utc).timestamp() * 1000)
+    prior = {x["session_id"] for x in rows if x["start_ms"] < cutoff}
+    train = []
+    test = []
+    excluded = 0
+    for i, r in enumerate(sorted(rows, key=lambda x: x["start_ms"])):
+        parts = [
+            r["role_tokens"][k]
+            for k in ["system", "user", "assistant", "tool", "tool_definitions"]
+        ]
+        if (
+            any(type(x) is not int or x < 0 for x in parts)
+            or type(r["prompt_tokens"]) is not int
+            or r["prompt_tokens"] <= 0
+        ):
+            excluded += 1
+            continue
+        target = (
+            train
+            if r["start_ms"] < cutoff and r["end_ms"] < cutoff
+            else test
+            if r["session_id"] not in prior and r["start_ms"] >= cutoff
+            else None
+        )
+        if target is not None:
+            target.append(
+                dict(
+                    route=r["provider"] + "/" + r["model"],
+                    id=str(i),
+                    estimate=sum(parts),
+                    actual=r["prompt_tokens"],
+                )
+            )
+    revision = "freeinference-v1"
+    cal = fit(train, revision=revision, target="0.95")
+    result = audit(cal, test, revision=revision)
+    raw = []
+    fixed = []
+    adjusted = []
+    for r in test:
+        u = cal.upper(r["route"], r["estimate"], revision=revision)
+        if u is not None:
+            raw.append((r["estimate"], r["actual"]))
+            fixed.append(((115 * r["estimate"] + 99) // 100, r["actual"]))
+            adjusted.append((u, r["actual"]))
+    try:
+        cal.upper(test[0]["route"], test[0]["estimate"], revision="new-tool-template")
+    except ValueError as exc:
+        if "revision mismatch" not in str(exc):
+            raise
+    else:
+        raise RuntimeError("template drift undetected")
+    return dict(
+        rows=len(rows),
+        excluded_invalid=excluded,
+        excluded_time_or_session=len(rows) - excluded - len(train) - len(test),
+        calibration=len(train),
+        held_out=len(test),
+        deferred=len(test) - len(raw),
+        raw=describe(raw),
+        fixed=describe(fixed),
+        calibrated=describe(adjusted),
+        routes=result["routes"],
+        pyarrow=version("pyarrow"),
+    )
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("sample")
+    p.add_argument("usage", help="FreeInference requests.parquet for the first week")
     p.add_argument("--verify", action="store_true")
     args = p.parse_args()
     out = run(args.sample)
+    out["provider_usage"] = provider_usage(args.usage)
     print(json.dumps(out, indent=2, sort_keys=True))
     if args.verify and out != json.loads(
         Path(__file__).with_name("results.json").read_text()

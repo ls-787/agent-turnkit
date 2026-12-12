@@ -2,7 +2,7 @@
 
 Page large tool outputs under an exact JSON byte cap, with scoped deduplication and verified range reads.
 
-把超长工具输出按实际 JSON 字节数分页，支持作用域内去重、跨块检索与逐页校验。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,22 +12,39 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python resultpocket.py demo example.log --budget 255
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "total": 351,
+  "start": 0,
+  "end": 90
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=resultpocket'
-resultpocket --help
+resultpocket --demo
 ```
 
 The in-memory demo returns the first 90 of 351 bytes plus a continuation cursor. A caller can read the next page without copying the original output back into the model context. [See the Deep Agents comparison](BENCHMARK.md).
 
-## Persist a tool result
+## Locate an error without reading every page
+
+The fixture contains `timeout` at byte 176. Search first, then request a page starting there. Use a temporary directory for this exercise. The following shell block runs in a subshell and cleans up its own scratch directory.
 
 ```sh
-python resultpocket.py --db run.sqlite --scope task-17 put call-a example.log
-python resultpocket.py --db run.sqlite --scope task-17 find call-a timeout
-python resultpocket.py --db run.sqlite --scope task-17 page call-a --budget 300 --quoted
-python resultpocket.py --db run.sqlite --scope task-17 verify call-a
+(
+  set -eu
+  scratch=$(mktemp -d)
+  trap 'rm -f "$scratch/demo.sqlite" "$scratch/demo.sqlite-wal" "$scratch/demo.sqlite-shm" "$scratch/demo.sqlite-journal" && rmdir "$scratch"' EXIT
+  python resultpocket.py --db "$scratch/demo.sqlite" --scope task-17 put call-a example.log
+  python resultpocket.py --db "$scratch/demo.sqlite" --scope task-17 find call-a timeout
+  python resultpocket.py --db "$scratch/demo.sqlite" --scope task-17 page call-a --offset 176 --budget 300 --quoted
+  python resultpocket.py --db "$scratch/demo.sqlite" --scope task-17 verify call-a
+)
 ```
 
 Pass `-` to `put` for binary stdin containing UTF-8. The store accepts stream fragments split inside a Unicode character. `find` takes a literal substring, reports overlapping byte positions and matches across 16 KiB blocks. Pass one of those positions to `page --offset` or resume with the exact `--cursor` from `next`. A null cursor indicates completion.
@@ -57,7 +74,10 @@ from langchain_core.messages import ToolMessage
 from resultpocket import Pocket, wire
 
 msg = ToolMessage(content="a" * 8000, tool_call_id="c1")
-with Pocket("run.sqlite") as db:
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+with TemporaryDirectory() as temp, Pocket(str(Path(temp) / "demo.sqlite")) as db:
     compact = db.fit_message("example", msg, budget=512)
     assert len(wire(compact.content)) <= 512
 ```

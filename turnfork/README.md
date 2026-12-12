@@ -2,7 +2,7 @@
 
 Compare LangGraph branches offline using field fingerprints, including changes that disappear from the final state.
 
-用字段指纹离线对比 LangGraph 检查点分支，追查最终状态中已经看不到的中间修改。
+[中文入口](../README.zh-CN.md) · [Comparison and trade-offs](BENCHMARK.md) · [Compatibility](../CHANGELOG.md)
 
 ## Try it
 
@@ -12,14 +12,39 @@ Run the example from this directory with Python 3.9 or later. It uses only the s
 python turnfork.py example.jsonl --compare A B
 ```
 
-To install just this tool from the repository, run the following in a virtual environment.
+Selected output from the bundled example, using dotted paths and zero-based array indices.
+
+```json
+{
+  "base": "base",
+  "both_touched_same_final": [
+    "note",
+    "score"
+  ],
+  "final_differences": []
+}
+```
+
+Install only this tool in a virtual environment. The installed command includes the sample files. [Pinned installation](../INSTALL.md) is available for reproducible runs.
 
 ```sh
 python -m pip install 'git+https://github.com/ls-787/agent-turnkit.git#subdirectory=turnfork'
-turnfork --help
+turnfork --demo
 ```
 
 The two tips in the shuffled example agree on all observed fields. They reached that state through different versions of `note` and `score`. The report lists both paths back to `base` and the fields touched at each step.
+
+The supplied manifest can be viewed directly as a branch diagram.
+
+```mermaid
+flowchart LR
+    base --> a["a · note and score changed"]
+    base --> b["b · different revisions"]
+    a --> A["A · common final fields"]
+    b --> B["B · common final fields"]
+```
+
+If `base` is missing, `--allow-partial` still exposes the recorded `a → A` and `b → B` paths. Their last observed fields can be inspected individually. A parent reference alone does not establish the ancestor state. A disconnected comparison must stop.
 
 ```sh
 python turnfork.py example.jsonl

@@ -225,10 +225,9 @@ def record(scope: str, call: Record, result: Record, *, dialect: str = "chat") -
     return {"key": key, "result": result, "checksum": _digest([key, result])}
 
 
-def recover(
-    messages: History, journal: Iterable[Record], *, scope: str, dialect: str = "chat"
-) -> History:
-    """Fill only proven gaps from a trusted journal. Fail the whole operation on ambiguity."""
+def _evidence(
+    messages: History, journal: Iterable[Record], scope: str, dialect: str
+) -> tuple[Audit, dict[str, Record], dict[str, Record]]:
     if not isinstance(scope, str) or not scope.strip():
         raise ValueError("recovery requires a run scope")
     audit = inspect(messages, dialect)
@@ -250,6 +249,65 @@ def recover(
             raise ValueError("conflicting records for the same call")
         ledger[key] = row
     calls = {ident: call for m in messages for ident, call in _frame(m, dialect).calls}
+    return audit, ledger, calls
+
+
+def _compare(
+    messages: History,
+    ledger: dict[str, Record],
+    calls: dict[str, Record],
+    scope: str,
+    dialect: str,
+) -> list[dict[str, str]]:
+    observed: dict[str, Record] = {}
+    for message in messages:
+        event = _frame(message, dialect)
+        for index, ident in enumerate(event.results):
+            observed[ident] = (
+                message["content"][index] if dialect == "messages" else message
+            )
+    evidence = []
+    for ident, call in calls.items():
+        key = _digest(["turnbraid:1", scope, dialect, call])
+        if key not in ledger:
+            state = "unrecorded" if ident in observed else "missing"
+        else:
+            reply = ledger[key]["result"]
+            _check_result(reply, dialect, ident)
+            if ident not in observed:
+                state = "restorable"
+            elif json.dumps(reply, sort_keys=True, allow_nan=False) == json.dumps(
+                observed[ident], sort_keys=True, allow_nan=False
+            ):
+                state = "match"
+            else:
+                state = "conflict"
+        evidence.append(dict(id=ident, state=state))
+    return evidence
+
+
+def reconcile(
+    messages: History, journal: Iterable[Record], *, scope: str, dialect: str = "chat"
+) -> list[dict[str, str]]:
+    """Compare all existing replies to a trusted journal without returning any payloads."""
+    _, ledger, calls = _evidence(messages, journal, scope, dialect)
+    return _compare(messages, ledger, calls, scope, dialect)
+
+
+def recover(
+    messages: History,
+    journal: Iterable[Record],
+    *,
+    scope: str,
+    dialect: str = "chat",
+    require_match: bool = False,
+) -> History:
+    """Restore missing replies. Optionally require trusted matches for existing replies too."""
+    audit, ledger, calls = _evidence(messages, journal, scope, dialect)
+    if require_match:
+        for status in _compare(messages, ledger, calls, scope, dialect):
+            if status["state"] not in ("restorable", "match"):
+                raise ValueError("journal reconciliation stopped: " + status["state"])
     output: History = []
     offset = 0
     for fault in audit.faults:
@@ -516,24 +574,52 @@ def main(argv: Optional[list[str]] = None) -> int:
         "--journal", help="JSON array of trusted tool receipts for recovery"
     )
     parser.add_argument("--scope", help="unique run and branch ID used for the journal")
+    parser.add_argument(
+        "--require-match",
+        action="store_true",
+        help="require trusted records for all calls and compare existing replies",
+    )
     io = parser.add_mutually_exclusive_group()
     io.add_argument("--receipt", help="create a new cut receipt at this path")
     io.add_argument("--replay", help="reapply and verify a cut receipt")
     a = parser.parse_args(argv)
     if sum(p == "-" for p in (a.file, a.journal, a.replay)) > 1:
         parser.error("stdin can only serve one file")
+    if a.require_match and not a.journal:
+        parser.error("--require-match needs --journal and --scope")
     if bool(a.journal) != bool(a.scope):
         parser.error("use --scope and --journal together")
     trim = bool(a.pin) or any(x is not None for x in (a.last, a.max_bytes, a.max_messages))
     if (a.check and (trim or a.receipt or a.replay)) or (a.replay and trim):
         parser.error("check, replay and planning are distinct operations")
     try:
+        comparison = None
         history = _read(a.file)
         if a.journal:
             entries = _read(a.journal)
             if not isinstance(entries, list):
                 raise ValueError("expected an array of journal entries")
-            history = recover(history, entries, scope=a.scope, dialect=a.dialect)
+            if a.require_match and a.check:
+                comparison = reconcile(history, entries, scope=a.scope, dialect=a.dialect)
+                if any(row["state"] not in ("match", "restorable") for row in comparison):
+                    preflight = inspect(history, a.dialect)
+                    print(
+                        json.dumps(
+                            dict(
+                                reconciliation=comparison,
+                                recovered=False,
+                                faults=[asdict(f) for f in preflight.faults],
+                            )
+                        )
+                    )
+                    return 1
+            history = recover(
+                history,
+                entries,
+                scope=a.scope,
+                dialect=a.dialect,
+                require_match=a.require_match,
+            )
         if a.replay:
             receipt = _read(a.replay)
             if a.journal and (
@@ -544,11 +630,16 @@ def main(argv: Optional[list[str]] = None) -> int:
         else:
             audit = inspect(history, a.dialect)
             if a.check or audit.faults:
-                report = {
+                report: Record = {
                     "prefix": audit.prefix,
                     "turn_starts": audit.turns,
                     "faults": [asdict(f) for f in audit.faults],
                 }
+                if comparison is not None:
+                    report.update(
+                        reconciliation=comparison,
+                        recovered=any(x["state"] == "restorable" for x in comparison),
+                    )
                 print(json.dumps(report), file=sys.stdout if a.check else sys.stderr)
                 return int(bool(audit.faults))
             cut = plan(
@@ -570,5 +661,32 @@ def main(argv: Optional[list[str]] = None) -> int:
     return 2
 
 
+def _entry() -> int:
+    """Run the sample from source or from the installed wheel, independent of cwd."""
+    import sys
+    from pathlib import Path
+
+    if sys.argv[1:] != ["--demo"]:
+        if sys.argv[1:] in (["--help"], ["-h"]):
+            print("Run the bundled example with turnbraid --demo.")
+        return main()
+    samples = Path(__file__).resolve().parent
+    if (
+        not (samples / "example.json").is_file()
+        or not (samples / "pyproject.toml").is_file()
+    ):
+        from importlib.metadata import distribution
+
+        dist = distribution("ls787-turnbraid")
+        suffix = "share/ls787/turnbraid/example.json"
+        match = next((f for f in dist.files or [] if f.as_posix().endswith(suffix)), None)
+        if match is None:
+            raise SystemExit(
+                "Demo data unavailable. Install a wheel or use the source directory."
+            )
+        samples = Path(str(dist.locate_file(match))).parent
+    return main([str(samples / "example.json"), "--check"])
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(_entry())

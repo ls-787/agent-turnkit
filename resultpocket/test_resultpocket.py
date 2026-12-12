@@ -180,3 +180,11 @@ class StoreTests(unittest.TestCase):
         for val in (0, -1, True, 10**9):
             self.assertRaises(ValueError, self.store.page, "s", "x", budget=val)
         self.assertRaises(ValueError, self.store.page, "s", "x", offset=2)
+
+
+class ExampleSafety(unittest.TestCase):
+    def test_docs_use_ephemeral_storage(self):
+        text = Path(__file__).with_name("README.md").read_text()
+        self.assertNotIn('Pocket("run.sqlite")', text)
+        self.assertNotIn("--db run.sqlite", text)
+        self.assertIn("TemporaryDirectory", text)

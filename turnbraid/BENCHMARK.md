@@ -42,9 +42,13 @@ python benchmark.py /tmp/turnbraid-sample.jsonl --verify
 
 Runtime references are `langchain-core 1.9.4`, `langgraph 1.3.3`, `langgraph-prebuilt 1.1.3`. For each unmodified transcript, the benchmark tries every integer message budget from 1 through the full length. An independent enumeration checks each possible human-start suffix preceded by the original system message. The benchmark uses a message counter for both tools to avoid conflating tokenizer differences with window selection. Every feasible plan is also replayed against its source.
 
+## Long histories with multiple missing replies
+
+Run a separate **synthetic** matrix for each of Chat, Messages and Responses. Each history contains 96 turns with three client tool calls per turn. Keep just one of three replies on every turn. A complete journal and `require_match=True` restore 192 replies in each history and verify the surviving 96. The benchmark compares the whole recovered history with its expected protocol-specific order, then repeats with a conflicting reply, a surviving reply lacking a receipt and a missing reply lacking a receipt. All three cases stop for each dialect. These are offline protocol fixtures, separate from the 290 public-sample mutations. The public sample does not establish a production recovery rate.
+
 ## What remains unmeasured
 
-This fixed prefix sample has only 122 multi-turn histories. It does not represent production frequency, long-horizon reasoning or all provider formats. The Claude and Responses adapters have local regression fixtures only. Exact token accounting depends on the supplied counter. The LangChain trimmer also handles partial text, first-message strategies and a broader set of message classes. Turnbraid intentionally rejects partial exchanges. There is no claim of speed, task success or general superiority over the frameworks.
+This fixed prefix sample has only 122 multi-turn histories. It does not represent production frequency, long-horizon reasoning or all provider formats. The Claude and Responses adapters have synthetic fixtures only. Exact token accounting depends on the supplied counter. The LangChain trimmer also handles partial text, first-message strategies and a broader set of message classes. Turnbraid intentionally rejects partial exchanges. There is no claim of speed, task success or general superiority over the frameworks.
 
 ## 中文摘要
 

@@ -329,3 +329,97 @@ class Command(unittest.TestCase):
         r = self.invoke(encode(M[:-1]))
         self.assertEqual((r.returncode, r.stdout), (1, b""))
         self.assertEqual(json.loads(r.stderr)["faults"][0]["code"], "pending_at_end")
+
+
+class Reconciliation(unittest.TestCase):
+    def setUp(self):
+        self.ledger = [
+            record("demo", call, result)
+            for call, result in zip(M[4]["tool_calls"], [M[6], M[5]])
+        ]
+        self.interrupted = deepcopy(M[:-1])
+        self.interrupted[-1]["content"] = "storm"
+
+    def test_structural_success_is_not_content_verification(self):
+        output = recover(self.interrupted, self.ledger, scope="demo")
+        self.assertEqual([m["content"] for m in output[-2:]], ["storm", "wet"])
+        self.assertFalse(inspect(output).faults)
+        with self.assertRaisesRegex(ValueError, "conflict"):
+            recover(self.interrupted, self.ledger, scope="demo", require_match=True)
+        self.assertEqual(len(self.interrupted), 6)
+
+    def test_missing_record_and_explicit_conflict(self):
+        from turnbraid import reconcile
+
+        self.assertEqual(
+            reconcile(self.interrupted, self.ledger, scope="demo"),
+            [{"id": "a", "state": "restorable"}, {"id": "b", "state": "conflict"}],
+        )
+        self.assertEqual(
+            reconcile(self.interrupted, [], scope="demo"),
+            [{"id": "a", "state": "missing"}, {"id": "b", "state": "unrecorded"}],
+        )
+        self.assertEqual(
+            reconcile(M, self.ledger, scope="demo"),
+            [{"id": "a", "state": "match"}, {"id": "b", "state": "match"}],
+        )
+        with self.assertRaisesRegex(ValueError, "unrecorded"):
+            recover(M, self.ledger[:1], scope="demo", require_match=True)
+        self.assertEqual(
+            recover(M[:-1], iter(self.ledger), scope="demo", require_match=True), M
+        )
+
+    def test_other_wire_dialects(self):
+        from turnbraid import reconcile
+
+        for dialect, call, result in (
+            ("messages", A["content"][0], B["content"][1]),
+            (
+                "responses",
+                {"type": "function_call", "call_id": "a", "name": "f", "arguments": "{}"},
+                {"type": "function_call_output", "call_id": "a", "output": "x"},
+            ),
+        ):
+            a, b = (
+                (dict(A, content=[call]), dict(B, content=[result]))
+                if dialect == "messages"
+                else (call, result)
+            )
+            opts = dict(scope="demo", dialect=dialect)
+            journal = [record("demo", call, result, dialect=dialect)]
+            self.assertEqual(recover([a], journal, require_match=True, **opts), [a, b])
+            self.assertEqual(reconcile([a, b], journal, **opts)[0]["state"], "match")
+            changed = deepcopy(b)
+            if dialect == "messages":
+                changed["content"][0]["is_error"] = True
+            else:
+                changed["output"] = "other"
+            with self.assertRaisesRegex(ValueError, "conflict"):
+                recover([a, changed], journal, require_match=True, **opts)
+
+    def test_cli_diagnostics(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "journal"
+            f.write_text(json.dumps(self.ledger))
+            args = [
+                sys.executable,
+                str(Path(__file__).with_name("turnbraid.py")),
+                "-",
+                "--scope",
+                "demo",
+                "--journal",
+                str(f),
+                "--require-match",
+            ]
+            p = subprocess.run(
+                args + ["--check"], input=encode(self.interrupted), capture_output=True
+            )
+            self.assertEqual(p.returncode, 1)
+            self.assertNotIn(b"storm", p.stdout)
+            self.assertEqual(json.loads(p.stdout)["reconciliation"][1]["state"], "conflict")
+            p = subprocess.run(args, input=encode(self.interrupted), capture_output=True)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertEqual(p.stdout, b"")
+            p = subprocess.run(args, input=encode(M[:-1]), capture_output=True)
+            self.assertEqual(p.returncode, 0)
+            self.assertEqual(json.loads(p.stdout), M)

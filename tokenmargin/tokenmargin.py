@@ -348,5 +348,47 @@ def main(argv: Optional[list[str]] = None) -> int:
     return 2
 
 
+def _entry() -> int:
+    """Run the sample from source or from the installed wheel, independent of cwd."""
+    import sys
+    from pathlib import Path
+
+    if sys.argv[1:] != ["--demo"]:
+        if sys.argv[1:] in (["--help"], ["-h"]):
+            print("Run the bundled example with tokenmargin --demo.")
+        return main()
+    samples = Path(__file__).resolve().parent
+    if (
+        not (samples / "example-card.json").is_file()
+        or not (samples / "pyproject.toml").is_file()
+    ):
+        from importlib.metadata import distribution
+
+        dist = distribution("ls787-tokenmargin")
+        suffix = "share/ls787/tokenmargin/example-card.json"
+        match = next((f for f in dist.files or [] if f.as_posix().endswith(suffix)), None)
+        if match is None:
+            raise SystemExit(
+                "Demo data unavailable. Install a wheel or use the source directory."
+            )
+        samples = Path(str(dist.locate_file(match))).parent
+    return main(
+        [
+            "plan",
+            str(samples / "example-card.json"),
+            "--route",
+            "chat",
+            "--revision",
+            "demo",
+            "--estimate",
+            "830",
+            "--context",
+            "1024",
+            "--output",
+            "128",
+        ]
+    )
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(_entry())

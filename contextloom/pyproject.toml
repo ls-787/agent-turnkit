@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ls787-contextloom"
-version = "0.1.0"
+version = "0.2.0"
 description = "Choose context under token, dependency, conflict and coverage constraints. Explain which evidence a forced inclusion displaces."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -17,7 +17,10 @@ Source = "https://github.com/ls-787/agent-turnkit/tree/main/contextloom"
 Issues = "https://github.com/ls-787/agent-turnkit/issues"
 
 [project.scripts]
-contextloom = "contextloom:main"
+contextloom = "contextloom:_entry"
 
 [tool.setuptools]
 py-modules = ["contextloom"]
+
+[tool.setuptools.data-files]
+"share/ls787/contextloom" = ["example*"]
