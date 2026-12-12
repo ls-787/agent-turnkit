@@ -1,0 +1,6 @@
+{"event":"e1","op":"add","base":0,"id":"data","text":"Freeze the calibration set"}
+{"event":"e2","op":"add","base":0,"id":"run","text":"Compare both policies","needs":["data"]}
+{"event":"e3","op":"add","base":0,"id":"publish","text":"Publish the measured outcome","needs":["run"]}
+{"event":"e4","op":"complete","base":1,"id":"data","evidence":"manifest-v1"}
+{"event":"e5","op":"complete","base":1,"id":"run","evidence":"run-918"}
+{"event":"e6","op":"revise","base":2,"id":"data","text":"Freeze the deduplicated calibration set"}

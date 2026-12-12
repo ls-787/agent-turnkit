@@ -15,6 +15,8 @@ A model can answer the next turn only if its history still makes sense. Start wi
 | [Resultpocket](resultpocket/) · [Evidence](resultpocket/BENCHMARK.md) | Page large tool outputs under an exact JSON byte cap, with scoped deduplication and verified range reads. | 把超长工具输出按实际 JSON 字节数分页，支持作用域内去重、跨块检索与逐页校验。 |
 | [Tokenmargin](tokenmargin/) · [Evidence](tokenmargin/BENCHMARK.md) | Calibrate token reserves per request route and decide when a harness should fit, trim or measure again. | 按请求类型校准输入 token 余量。输出可直接放入、需要裁剪或需要精确计数的判断。 |
 | [Contextloom](contextloom/) · [Evidence](contextloom/BENCHMARK.md) | Choose context under token, dependency, conflict and coverage constraints. Explain which evidence a forced inclusion displaces. | 在预算、依赖、互斥和覆盖约束下选取上下文，解释强制加入某条证据会挤掉哪些内容。 |
+| [Edittrail](edittrail/) · [Evidence](edittrail/BENCHMARK.md) | Reconstruct acknowledged file operations across Claude Code compactions and compare expected content with supplied snapshots. | 追溯跨越上下文压缩边界的文件操作，区分已确认、失败、未确认和内容不一致。 |
+| [Threadcarry](threadcarry/) · [Evidence](threadcarry/BENCHMARK.md) | Check a compacted todo list against a revisioned task ledger and propose a guarded JSON Patch for missing work. | 根据任务版本和完成证据检查压缩后的待办列表，在修复前验证列表没有被并发改写。 |
 
 ## Run one example · 快速上手
 

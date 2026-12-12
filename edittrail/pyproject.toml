@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ls787-edittrail"
+version = "0.1.0"
+description = "Reconstruct acknowledged file operations across Claude Code compactions and compare expected content with supplied snapshots."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "ls-787"}]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/ls-787/agent-turnkit/tree/main/edittrail"
+Issues = "https://github.com/ls-787/agent-turnkit/issues"
+
+[project.scripts]
+edittrail = "edittrail:main"
+
+[tool.setuptools]
+py-modules = ["edittrail"]

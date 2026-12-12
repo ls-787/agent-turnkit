@@ -1,0 +1,79 @@
+{
+  "cases": {
+    "clean": {
+      "clean": 50,
+      "count": 50,
+      "native_matches_truth": 50,
+      "native_preserved": 50,
+      "race_refused": 0,
+      "recovered": 0,
+      "repair": 0,
+      "review": 0
+    },
+    "drop": {
+      "clean": 0,
+      "count": 50,
+      "native_matches_truth": 0,
+      "native_preserved": 50,
+      "race_refused": 50,
+      "recovered": 50,
+      "repair": 50,
+      "review": 0
+    },
+    "duplicate": {
+      "clean": 0,
+      "count": 50,
+      "native_matches_truth": 0,
+      "native_preserved": 50,
+      "race_refused": 0,
+      "recovered": 0,
+      "repair": 0,
+      "review": 50
+    },
+    "future": {
+      "clean": 0,
+      "count": 50,
+      "native_matches_truth": 0,
+      "native_preserved": 50,
+      "race_refused": 0,
+      "recovered": 0,
+      "repair": 0,
+      "review": 50
+    },
+    "older": {
+      "clean": 0,
+      "count": 50,
+      "native_matches_truth": 0,
+      "native_preserved": 50,
+      "race_refused": 50,
+      "recovered": 50,
+      "repair": 50,
+      "review": 0
+    },
+    "unsupported_completion": {
+      "clean": 0,
+      "count": 50,
+      "native_matches_truth": 0,
+      "native_preserved": 50,
+      "race_refused": 50,
+      "recovered": 50,
+      "repair": 50,
+      "review": 0
+    },
+    "wipe": {
+      "clean": 0,
+      "count": 50,
+      "native_matches_truth": 0,
+      "native_preserved": 50,
+      "race_refused": 50,
+      "recovered": 50,
+      "repair": 50,
+      "review": 0
+    }
+  },
+  "versions": {
+    "jsonpatch": "1.48",
+    "langchain": "1.6.0",
+    "langchain-core": "1.9.4"
+  }
+}

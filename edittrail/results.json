@@ -1,0 +1,45 @@
+{
+  "boundaries": {
+    "0": {
+      "edittrail_acks": 200,
+      "expected_acks": 200,
+      "expected_drift": 25,
+      "failed_calls": 100,
+      "located_drift": 25,
+      "matching_files": 75,
+      "sdk_visible_acks": 200,
+      "sessions": 25
+    },
+    "1": {
+      "edittrail_acks": 200,
+      "expected_acks": 200,
+      "expected_drift": 25,
+      "failed_calls": 100,
+      "located_drift": 25,
+      "matching_files": 75,
+      "sdk_visible_acks": 150,
+      "sessions": 25
+    },
+    "2": {
+      "edittrail_acks": 200,
+      "expected_acks": 200,
+      "expected_drift": 25,
+      "failed_calls": 100,
+      "located_drift": 25,
+      "matching_files": 75,
+      "sdk_visible_acks": 100,
+      "sessions": 25
+    },
+    "3": {
+      "edittrail_acks": 200,
+      "expected_acks": 200,
+      "expected_drift": 25,
+      "failed_calls": 100,
+      "located_drift": 25,
+      "matching_files": 75,
+      "sdk_visible_acks": 50,
+      "sessions": 25
+    }
+  },
+  "claude-agent-sdk": "0.2.193"
+}
